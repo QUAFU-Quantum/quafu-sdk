@@ -1,0 +1,3261 @@
+{
+  "schema_version": 1,
+  "sdk_version": "0.3.1",
+  "capabilities": [
+    {
+      "id": "auth.whoami",
+      "category": "auth",
+      "summary": "Show the current QUAFU account",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "whoami"
+      ],
+      "mcp_tool": "quafu_whoami",
+      "skill_ref": "references/login.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "public_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "base_url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "credential": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "devices.list",
+      "category": "devices",
+      "summary": "List platform targets",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "devices"
+      ],
+      "mcp_tool": "quafu_devices",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "paradigm": {
+            "type": "string",
+            "enum": [
+              "gate",
+              "ising"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "devices.get",
+      "category": "devices",
+      "summary": "Show target details",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "device"
+      ],
+      "mcp_tool": "quafu_device",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "topology": {
+            "type": "boolean",
+            "default": false
+          },
+          "limits": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "topology": {
+            "type": "object"
+          },
+          "limits": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "devices.calibration",
+      "category": "devices",
+      "summary": "Read current or archived calibration",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "calibration"
+      ],
+      "mcp_tool": "quafu_calibration",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calibration_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "target"
+            ]
+          },
+          {
+            "required": [
+              "calibration_id"
+            ]
+          }
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "qubits": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "couplers": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "measured": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "layout.recommend",
+      "category": "layout",
+      "summary": "Recommend physical layouts for a circuit",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "layout",
+        "recommend"
+      ],
+      "mcp_tool": "quafu_layout_recommend",
+      "skill_ref": "references/circuits.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "qasm": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 3,
+            "maximum": 50
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "qasm"
+            ]
+          },
+          {
+            "required": [
+              "input"
+            ]
+          }
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "circuit": {
+            "type": "object"
+          },
+          "layouts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "physical_qubits": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "virtual_to_physical": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "score": {
+                  "type": "number"
+                },
+                "score_breakdown": {
+                  "type": "object"
+                },
+                "estimated_swaps": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "calibration_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "calibration_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "rejection_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "layout.compare",
+      "category": "layout",
+      "summary": "Compare physical layouts across targets",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "layout",
+        "compare"
+      ],
+      "mcp_tool": "quafu_layout_compare",
+      "skill_ref": "references/circuits.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "qasm": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 3,
+            "maximum": 50
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "targets"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "qasm"
+            ]
+          },
+          {
+            "required": [
+              "input"
+            ]
+          }
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "circuit": {
+            "type": "object"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "eligible": {
+                  "type": "boolean"
+                },
+                "circuit": {
+                  "type": "object"
+                },
+                "layouts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "physical_qubits": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "virtual_to_physical": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "score": {
+                        "type": "number"
+                      },
+                      "score_breakdown": {
+                        "type": "object"
+                      },
+                      "estimated_swaps": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "calibration_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "calibration_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1
+                },
+                "rejection_reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "gate.submit",
+      "category": "gate",
+      "summary": "Submit one circuit or a circuit collection",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "submit"
+      ],
+      "mcp_tool": "quafu_submit",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "submit",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shots": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1024
+          },
+          "compiler": {
+            "type": "string",
+            "enum": [
+              "qiskit",
+              "none"
+            ],
+            "default": "qiskit"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "circuits": {
+            "type": [
+              "string",
+              "array",
+              "object"
+            ],
+            "description": "OpenQASM 2 text, a circuit object with qasm, or an array of either"
+          },
+          "qasm": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": [
+                "object",
+                "array"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "circuits"
+            ]
+          },
+          {
+            "required": [
+              "qasm"
+            ]
+          }
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "open": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "n_tasks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "paradigm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "gate.sweep",
+      "category": "gate",
+      "summary": "Submit a sweep using a QASM template",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "sweep"
+      ],
+      "mcp_tool": "quafu_sweep",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "submit",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shots": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1024
+          },
+          "compiler": {
+            "type": "string",
+            "enum": [
+              "qiskit",
+              "none"
+            ],
+            "default": "qiskit"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "template": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": [
+                "object",
+                "array"
+              ]
+            }
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "array"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target",
+          "template",
+          "parameters",
+          "points"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "open": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "n_tasks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "paradigm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "gate.open_job",
+      "category": "gate",
+      "summary": "Open an iterative circuit job",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "open-job"
+      ],
+      "mcp_tool": "quafu_open_job",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "submit",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shots": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1024
+          },
+          "compiler": {
+            "type": "string",
+            "enum": [
+              "qiskit",
+              "none"
+            ],
+            "default": "qiskit"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "template": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": [
+                "object",
+                "array"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "open": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "n_tasks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "paradigm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "job.status",
+      "category": "job",
+      "summary": "Read the current job status",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "job",
+        "status"
+      ],
+      "mcp_tool": "quafu_job_status",
+      "skill_ref": "references/waiting.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "open": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "n_tasks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "paradigm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "counts": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "job.wait",
+      "category": "job",
+      "summary": "Wait for a job to settle",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "job",
+        "wait"
+      ],
+      "mcp_tool": "quafu_job_wait",
+      "skill_ref": "references/waiting.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timeout": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "default": 60
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "open": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "n_tasks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "paradigm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "job.results",
+      "category": "job",
+      "summary": "Read ordered job results",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "job",
+        "results"
+      ],
+      "mcp_tool": "quafu_job_results",
+      "skill_ref": "references/waiting.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timeout": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "default": 60
+          },
+          "wait": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "open": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "n_tasks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "paradigm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "task_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "raw": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "job.table",
+      "category": "job",
+      "summary": "Read the column-oriented results table",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "job",
+        "table"
+      ],
+      "mcp_tool": "quafu_job_table",
+      "skill_ref": "references/waiting.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timeout": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "default": 60
+          },
+          "wait": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "table": {
+            "type": "object"
+          },
+          "ok": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "parameter_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "job.append",
+      "category": "job",
+      "summary": "Append an evaluation batch to a job",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "job",
+        "append"
+      ],
+      "mcp_tool": "quafu_job_append",
+      "skill_ref": "references/waiting.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "mutate",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "circuits": {
+            "type": [
+              "string",
+              "array",
+              "object"
+            ],
+            "description": "OpenQASM 2 text, a circuit object with qasm, or an array of either"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "array"
+              ]
+            }
+          },
+          "iteration": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "evaluation_index": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "circuits"
+            ]
+          },
+          {
+            "required": [
+              "points"
+            ]
+          }
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "task_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "job.close",
+      "category": "job",
+      "summary": "Close an iterative job",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "job",
+        "close"
+      ],
+      "mcp_tool": "quafu_job_close",
+      "skill_ref": "references/waiting.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "mutate",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "open": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "job.cancel",
+      "category": "job",
+      "summary": "Cancel outstanding tasks in a job",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "job",
+        "cancel"
+      ],
+      "mcp_tool": "quafu_job_cancel",
+      "skill_ref": "references/waiting.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "mutate",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cancelled_now": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "account.stats",
+      "category": "account",
+      "summary": "Read account usage and quotas",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "stats"
+      ],
+      "mcp_tool": "quafu_stats",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 30
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "tasks": {},
+          "jobs": {},
+          "quota": {
+            "type": "object"
+          },
+          "daily": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "id": "ising.solve",
+      "category": "ising",
+      "summary": "Solve an Ising problem",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "ising",
+        "solve"
+      ],
+      "mcp_tool": "quafu_ising_solve",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "submit",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quadratic": {
+            "type": "array"
+          },
+          "linear": {
+            "type": [
+              "array",
+              "object",
+              "null"
+            ]
+          },
+          "offset": {
+            "type": "number",
+            "default": 0
+          },
+          "num_variables": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "optimization",
+              "sampling"
+            ],
+            "default": "optimization"
+          },
+          "samples": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "timeout": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "default": 120
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target",
+          "quadratic"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "job_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "samples": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object"
+            }
+          },
+          "best": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "energies": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ising.submit",
+      "category": "ising",
+      "summary": "Submit Ising or QUBO problems",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "ising",
+        "submit"
+      ],
+      "mcp_tool": "quafu_ising_submit",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "submit",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "problems": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "ising",
+                      "qubo"
+                    ]
+                  },
+                  "num_variables": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "quadratic": {
+                    "type": "array"
+                  },
+                  "linear": {
+                    "type": [
+                      "array",
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "offset": {
+                    "type": "number"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "optimization",
+                      "sampling"
+                    ]
+                  },
+                  "samples": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "type",
+                  "num_variables"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "ising",
+                        "qubo"
+                      ]
+                    },
+                    "num_variables": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "quadratic": {
+                      "type": "array"
+                    },
+                    "linear": {
+                      "type": [
+                        "array",
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "offset": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "optimization",
+                        "sampling"
+                      ]
+                    },
+                    "samples": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "num_variables"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target",
+          "problems"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "open": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "n_tasks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "paradigm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "qubo.solve",
+      "category": "qubo",
+      "summary": "Solve a QUBO problem",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "qubo",
+        "solve"
+      ],
+      "mcp_tool": "quafu_qubo_solve",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": true,
+      "side_effect": "submit",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quadratic": {
+            "type": "array"
+          },
+          "linear": {
+            "type": [
+              "array",
+              "object",
+              "null"
+            ]
+          },
+          "offset": {
+            "type": "number",
+            "default": 0
+          },
+          "num_variables": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "optimization",
+              "sampling"
+            ],
+            "default": "optimization"
+          },
+          "samples": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "timeout": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "default": 120
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target",
+          "quadratic"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "job_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "samples": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object"
+            }
+          },
+          "best": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "energies": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ising.energy",
+      "category": "ising",
+      "summary": "Evaluate an assignment’s energy locally",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "energy"
+      ],
+      "mcp_tool": "quafu_energy",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "local",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "problem": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ising",
+                  "qubo"
+                ]
+              },
+              "num_variables": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "quadratic": {
+                "type": "array"
+              },
+              "linear": {
+                "type": [
+                  "array",
+                  "object",
+                  "null"
+                ]
+              },
+              "offset": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "optimization",
+                  "sampling"
+                ]
+              },
+              "samples": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "type",
+              "num_variables"
+            ],
+            "additionalProperties": false
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "problem",
+          "values"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "energy": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "qiskit.backends",
+      "category": "qiskit",
+      "summary": "List Qiskit-compatible platform backends",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "qiskit",
+        "backends"
+      ],
+      "mcp_tool": "quafu_qiskit_backends",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [
+        "qiskit"
+      ],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "backends": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "qiskit.backend",
+      "category": "qiskit",
+      "summary": "Describe a platform Qiskit backend",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "qiskit",
+        "backend"
+      ],
+      "mcp_tool": "quafu_qiskit_backend",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [
+        "qiskit"
+      ],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "num_qubits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "physical_qubits": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "operation_names": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "qiskit.transpile",
+      "category": "qiskit",
+      "summary": "Compile OpenQASM for a platform backend",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "qiskit",
+        "transpile"
+      ],
+      "mcp_tool": "quafu_qiskit_transpile",
+      "skill_ref": "references/circuits.md",
+      "optional_deps": [
+        "qiskit"
+      ],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "qasm": {
+            "type": "string",
+            "minLength": 1
+          },
+          "initial_layout": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "optimization_level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "default": 1
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target",
+          "qasm"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "qasm": {
+            "type": "string",
+            "minLength": 1
+          },
+          "num_qubits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "physical_qubits": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "initial_layout": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "qiskit.bind",
+      "category": "qiskit",
+      "summary": "Bind Qiskit circuit parameters locally",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "qiskit",
+        "bind"
+      ],
+      "mcp_tool": "quafu_qiskit_bind",
+      "skill_ref": "references/circuits.md",
+      "optional_deps": [
+        "qiskit"
+      ],
+      "requires_auth": false,
+      "side_effect": "local",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "qasm": {
+            "type": "string",
+            "minLength": 1
+          },
+          "circuit_spec": {
+            "type": [
+              "string",
+              "object"
+            ],
+            "description": "A QASM 2 string or an object with qasm or indexed gates",
+            "properties": {
+              "qasm": {
+                "type": "string",
+                "minLength": 1
+              },
+              "num_qubits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "num_clbits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "qubits": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "clbits": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "params": {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "number",
+                          "string"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "qubits"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "array"
+              ]
+            }
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "default": "rad"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "points"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "qasm"
+            ]
+          },
+          {
+            "required": [
+              "circuit_spec"
+            ]
+          }
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "circuits": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "qiskit.sweep",
+      "category": "qiskit",
+      "summary": "Bind and submit a Qiskit parameter sweep",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "qiskit",
+        "sweep"
+      ],
+      "mcp_tool": "quafu_qiskit_sweep",
+      "skill_ref": "references/circuits.md",
+      "optional_deps": [
+        "qiskit"
+      ],
+      "requires_auth": true,
+      "side_effect": "submit",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shots": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1024
+          },
+          "compiler": {
+            "type": "string",
+            "enum": [
+              "qiskit",
+              "none"
+            ],
+            "default": "qiskit"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "qasm": {
+            "type": "string",
+            "minLength": 1
+          },
+          "circuit_spec": {
+            "type": [
+              "string",
+              "object"
+            ],
+            "description": "A QASM 2 string or an object with qasm or indexed gates",
+            "properties": {
+              "qasm": {
+                "type": "string",
+                "minLength": 1
+              },
+              "num_qubits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "num_clbits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "qubits": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "clbits": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "params": {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "number",
+                          "string"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "qubits"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "array"
+              ]
+            }
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "default": "rad"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target",
+          "points"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "qasm"
+            ]
+          },
+          {
+            "required": [
+              "circuit_spec"
+            ]
+          }
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "open": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "n_tasks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "paradigm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "algorithm.list",
+      "category": "algorithm",
+      "summary": "List supported algorithms",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "algorithm",
+        "list"
+      ],
+      "mcp_tool": "quafu_algorithm_list",
+      "skill_ref": "references/algorithms.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "local",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "algorithms": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "algorithm.describe",
+      "category": "algorithm",
+      "summary": "Describe an algorithm and its parameters",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "algorithm",
+        "describe"
+      ],
+      "mcp_tool": "quafu_algorithm_describe",
+      "skill_ref": "references/algorithms.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "local",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input_schema": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "algorithm.run",
+      "category": "algorithm",
+      "summary": "Run an optional local or QUAFU algorithm",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "algorithm",
+        "run"
+      ],
+      "mcp_tool": "quafu_algorithm_run",
+      "skill_ref": "references/algorithms.md",
+      "optional_deps": [
+        "quafu-algorithms>=0.3.0,<0.4"
+      ],
+      "requires_auth": false,
+      "side_effect": "submit",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "params": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "params"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "id": "kb.search",
+      "category": "kb",
+      "summary": "Search QUAFU documentation",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "kb",
+        "search"
+      ],
+      "mcp_tool": "quafu_kb_search",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "minLength": 1,
+            "default": "all"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 10
+          },
+          "include_empty": {
+            "type": "boolean",
+            "default": false
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section": {
+            "type": "string",
+            "minLength": 1
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "stale": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "kb.get",
+      "category": "kb",
+      "summary": "Read a QUAFU documentation article",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "kb",
+        "get"
+      ],
+      "mcp_tool": "quafu_kb_get",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "default": "zh"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "stub",
+              "empty"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "empty_notice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "kb.qa",
+      "category": "kb",
+      "summary": "Find documentation excerpts for a question",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "kb",
+        "qa"
+      ],
+      "mcp_tool": "quafu_kb_qa",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "minLength": 1,
+            "default": "all"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 5
+          },
+          "include_empty": {
+            "type": "boolean",
+            "default": true
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "question"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section": {
+            "type": "string",
+            "minLength": 1
+          },
+          "answer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "stale": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "kb.refresh",
+      "category": "kb",
+      "summary": "Refresh the local documentation cache",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "kb",
+        "refresh"
+      ],
+      "mcp_tool": "quafu_kb_refresh",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "mutate",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "built_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "counts": {
+            "type": "object"
+          },
+          "entry_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "kb.status",
+      "category": "kb",
+      "summary": "Inspect the local documentation cache",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "kb",
+        "status"
+      ],
+      "mcp_tool": "quafu_kb_status",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "local",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "built_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "counts": {
+            "type": "object"
+          },
+          "entry_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "support.doctor",
+      "category": "support",
+      "summary": "Check local SDK setup and optional connectivity",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "doctor"
+      ],
+      "mcp_tool": "quafu_doctor",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "online": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "sdk_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "python_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "base_url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "checks": {
+            "type": "object"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "support.repos",
+      "category": "support",
+      "summary": "List QUAFU project repositories",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "repo",
+        "list"
+      ],
+      "mcp_tool": "quafu_repo_list",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "local",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "repositories": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "support.issue_draft",
+      "category": "support",
+      "summary": "Draft a repository issue locally",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "issue",
+        "draft"
+      ],
+      "mcp_tool": "quafu_issue_draft",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "local",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "error_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reproduction": {
+            "type": [
+              "string",
+              "array"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "repo",
+          "title",
+          "summary"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issues_url": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "meta.capabilities",
+      "category": "meta",
+      "summary": "Print the versioned capability manifest",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "capabilities"
+      ],
+      "mcp_tool": "quafu_capabilities",
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "local",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sdk_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "auth.login",
+      "category": "auth",
+      "summary": "Save a login on this machine",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "login"
+      ],
+      "mcp_tool": null,
+      "skill_ref": "references/login.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "mutate",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "force": {
+            "type": "boolean",
+            "default": false
+          },
+          "open_browser": {
+            "type": "boolean",
+            "default": true
+          },
+          "timeout": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "public_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "base_url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "credential": {
+            "type": "string",
+            "minLength": 1
+          },
+          "saved_to": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "auth.logout",
+      "category": "auth",
+      "summary": "Remove the saved login",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "logout"
+      ],
+      "mcp_tool": null,
+      "skill_ref": "references/login.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "mutate",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "revoked": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "config.get",
+      "category": "config",
+      "summary": "Read a local setting",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "config",
+        "get"
+      ],
+      "mcp_tool": null,
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "local",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "key"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "saved": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "config.set",
+      "category": "config",
+      "summary": "Save a local setting",
+      "sdk_callable": "quafu.operations.dispatch",
+      "cli_path": [
+        "config",
+        "set"
+      ],
+      "mcp_tool": null,
+      "skill_ref": "references/sdk.md",
+      "optional_deps": [],
+      "requires_auth": false,
+      "side_effect": "mutate",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "value"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "saved": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

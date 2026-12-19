@@ -163,6 +163,7 @@ class Job(object):
         self.n_tasks = n_tasks
         self.open = open
         self._status = status
+        self._status_info = None
         self._done = {}                 # seq → 已到终态的 Result（终态不再变，取过就不再取）
         self.paradigm = None            # 'ising'：伊辛问题的任务组（详情不带 include，结果是 Samples）；否则为 None
 
@@ -178,6 +179,7 @@ class Job(object):
 
     def _refresh(self, deadline=None):
         d = self._get('/status', deadline=deadline)
+        self._status_info = d
         self._status = d.get('status')
         if 'open' in d:
             self.open = bool(d.get('open'))
@@ -228,11 +230,11 @@ class Job(object):
     def _timeout(self, timeout):
         return Timeout(t('jobs.timeout', timeout, self.id, self._status or t('jobs.status_unknown')), job_id=self.id)
 
-    def results(self, timeout=None):
+    def results(self, timeout=None, *, wait=True):
         """等到任务组结束，返回 Result 列表，顺序就是交线路的顺序。没成功的那几条 counts 为 None、
-        status 与 error 说明原因，不抛异常。伊辛问题的任务组每条是 Samples（见 quafu.ising）。"""
+        status 与 error 说明原因，不抛异常。wait=False 立即取当前快照。伊辛问题的任务组每条是 Samples（见 quafu.ising）。"""
         settled = self._status in JOB_TERMINAL and not self.open and self.n_tasks is not None
-        if not (settled and len(self._done) == self.n_tasks):        # 全部取过且任务组已结束：不再问平台
+        if wait and not (settled and len(self._done) == self.n_tasks):        # 全部取过且任务组已结束：不再问平台
             self.wait(timeout)
         if self.n_tasks is None:
             self._refresh()

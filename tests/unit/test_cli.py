@@ -103,6 +103,17 @@ def test_whoami_text_and_json(run, fake, monkeypatch):
     assert json.loads(out)['source'] == 'env'
 
 
+def test_interactive_whoami_retains_automatic_login(run, fake, monkeypatch):
+    from quafu import client
+
+    fake.route('GET', '/auth/me', ME)
+    monkeypatch.setattr(oauth, 'interactive', lambda: True)
+    logins = []
+    monkeypatch.setattr(client, 'web_login', lambda c: logins.append(c) or Credential(KEY))
+    code, out, err = run('whoami')
+    assert code == 0 and 'u7f3a9c2b' in out and not err and len(logins) == 1
+
+
 def test_not_logged_in_exits_1_with_a_hint_on_stdout_and_a_log_record(run, caplog):
     """不能交互又没登录：说明（含 quafu login 与 QUAFU_API_KEY）打到 stdout，logger quafu 记一条 WARNING，退出码 1。
     计划任务、后台脚本常常只收 stdout，所以不只写 stderr。"""

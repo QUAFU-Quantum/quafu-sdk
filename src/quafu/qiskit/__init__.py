@@ -14,26 +14,27 @@
 线路合不合规由平台判，不合规在提交时抛 PrecheckError；比特数与 shots 超出目标 limits 的，提交前在本地就抛
 （与 quafu.submit 同一套检查，上限读平台的 metadata，不在这里写数字）。导出 QASM 时只做一件规整：
 末尾连续的 measure 按经典位升序排（真机要求）。
-Target 从平台的后端描述装；平台还没给拓扑（coupling_map 为空）时按全连通装并 warning 一次。"""
+Target 从平台的后端描述装。理想模拟器全连通，芯片上只能使用目标实际公开的连接。"""
 try:
-    import qiskit  # noqa: F401  缺 qiskit 时在这里给安装提示
+    from qiskit import QuantumCircuit, QuantumRegister, qasm2, transpile
     from qiskit.circuit.library.standard_gates import get_standard_gate_name_mapping
+    from qiskit.exceptions import QiskitError
     from qiskit.providers import BackendV2, JobStatus, JobV1, Options
     from qiskit.result import Result
-    from qiskit.transpiler import CouplingMap, Target
+    from qiskit.transpiler import Target
 except ImportError:
     from .._i18n import t as _t
     raise ImportError(_t('qiskit.need_qiskit')) from None
 
-import logging
+import re
+from importlib.resources import files
 
 from .._i18n import t
 from .._inputs import normalize_points
+from .._layout import all_to_all, coupling_edges, physical_indices, target_metadata
 from .._qasm import qiskit_to_qasm
 from ..client import Client, warn_once
-from ..errors import JobCancelled, JobFailed, QuafuError
-
-log = logging.getLogger('quafu')
+from ..errors import BadRequest, JobCancelled, JobFailed, QuafuError
 
 # 任务分发器的任务五态与任务组六态 → Qiskit JobStatus。部分完成算 ERROR（结果里失败的实验 success=False）；
 # 认不出的非终态词一律当排队
@@ -49,24 +50,118 @@ def job_status(status):
 
 
 def build_target(md):
-    """由平台的后端 metadata 装 Target：n_qubits、basis_gates（加 measure）、coupling_map（空则全连通）。"""
-    n = int(md.get('n_qubits') or 0)
+    """Build a Qiskit target in the platform's physical address space."""
+    return _build_target(md, physical_indices(md), compact=False)
+
+
+def _build_target(md, physical, compact):
     known = get_standard_gate_name_mapping()
     basis = [g for g in (md.get('basis_gates') or SIM_BASIS) if g in known]
     if 'measure' not in basis:
         basis.append('measure')
-    edges = [tuple(e) for e in (md.get('coupling_map') or [])]
-    # 九鼎模拟（noise 为 none 而 device 是一台真机）虽是模拟器，也按那台真机的连接图转译，缺拓扑同样要提示
-    chip_graph = not md.get('simulator') or (md.get('noise') == 'none' and md.get('device') not in (None, 'sim'))
-    if not edges and chip_graph and md.get('name') != 'sim':
+    address_space = len(physical) if compact else max(physical, default=-1) + 1
+    if all_to_all(md):
+        return Target.from_configuration(basis_gates=basis, num_qubits=address_space)
+    indices = {q: i if compact else q for i, q in enumerate(physical)}
+    edges = {(indices[a], indices[b]) for a, b in coupling_edges(md) if a in indices and b in indices}
+    if md.get('coupling_map_directed') is False:
+        edges |= {(b, a) for a, b in edges}
+    if not edges:
         warn_once(('topology', md.get('name')), t('qiskit.no_topology'), md.get('name'))
-    return Target.from_configuration(basis_gates=basis, num_qubits=n,
-                                     coupling_map=CouplingMap(edges) if edges else None)
+    target = Target(num_qubits=address_space)
+    placements = {1: {(q,): None for q in indices.values()}, 2: dict.fromkeys(sorted(edges))}
+    for name in dict.fromkeys(basis):
+        gate = known[name]
+        locations = placements.get(gate.num_qubits)
+        if locations:
+            target.add_instruction(gate, locations, name=name)
+    return target
 
 
-def to_qasm(qc):
-    """导出 OpenQASM 2；末尾 measure 按经典位升序（真机要求），实现在 quafu._qasm。"""
-    return qiskit_to_qasm(qc)
+def _active_qubits(qc):
+    return {qc.find_bit(q).index for inst in qc.data if inst.operation.name != 'barrier'
+            for q in inst.qubits}
+
+
+def validate_physical(qc, metadata):
+    """Check the wires touched by operations, excluding barriers, against the device."""
+    active = _active_qubits(qc)
+    invalid = active.difference(physical_indices(metadata))
+    if invalid:
+        raise BadRequest(t('qiskit.invalid_physical', ', '.join(map(str, sorted(invalid)))),
+                         code='invalid_physical_qubits', body={'physical_qubits': sorted(invalid)})
+    return sorted(active)
+
+
+def to_qasm(qc, *, metadata=None):
+    """Export OpenQASM 2, validating active physical qubits when metadata is supplied."""
+    if metadata is None:
+        return qiskit_to_qasm(qc)
+    validate_physical(qc, metadata)
+    return _portable_qasm(qiskit_to_qasm(qc))
+
+
+def _portable_qasm(qasm):
+    """Declare legacy qelib gates omitted by the exporter and needed by the text."""
+    legacy = {item.name for item in qasm2.LEGACY_CUSTOM_INSTRUCTIONS if item.builtin}
+    calls = re.findall(r'(?m)(?:^|[;{])\s*(?:if\s*\([^)]*\)\s*)?([A-Za-z_]\w*)\b', qasm)
+    used = legacy.intersection(calls)
+    declared = set(re.findall(r'\b(?:gate|opaque)\s+(\w+)', qasm))
+    if not used.difference(declared):
+        return qasm
+    library = files('qiskit').joinpath('qasm').joinpath('libs').joinpath('qelib1.inc').read_text(encoding='utf-8')
+    definitions = {}
+    for m in re.finditer(r'(?m)^gate\s+(\w+)[^{]*\{([^}]*)\}', library):
+        if m[1] in legacy and m[1] not in declared:
+            dependencies = set(re.findall(r'(?:^|;)\s*(\w+)', m[2]))
+            definitions[m[1]] = (m[0], dependencies)
+    required = used.intersection(definitions)
+    pending = list(required)
+    while pending:
+        extra = definitions[pending.pop()][1].intersection(definitions).difference(required)
+        pending.extend(extra)
+        required.update(extra)
+    header = 'include "qelib1.inc";'
+    declarations = [statement for name, (statement, _) in definitions.items() if name in required]
+    return qasm.replace(header, '\n'.join([header] + declarations), 1)
+
+
+def compile_qasm(qasm, metadata, initial_layout=None, optimization_level=1, seed=None):
+    """Compile OpenQASM 2 and export it with the platform's physical qubit numbers."""
+    physical = physical_indices(metadata)
+    indices = {q: i for i, q in enumerate(physical)}
+    target_name = metadata.get('name') or metadata.get('device') or ''
+    try:
+        circuit = qasm2.loads(qasm, include_path=(), custom_instructions=qasm2.LEGACY_CUSTOM_INSTRUCTIONS)
+        if circuit.num_qubits > len(physical):
+            raise BadRequest(t('qiskit.input_width', circuit.num_qubits, len(physical)), code='invalid_circuit_width')
+        layout = None
+        if initial_layout is not None:
+            if (len(initial_layout) != circuit.num_qubits
+                    or any(type(q) is not int or q not in indices for q in initial_layout)
+                    or len(set(initial_layout)) != len(initial_layout)):
+                raise BadRequest(t('qiskit.invalid_layout'), code='invalid_layout')
+            layout = [indices[q] for q in initial_layout]
+        # Routing on a compact target keeps the pass manager from selecting nonexistent
+        # wires in gaps in the chip's address space, including for circuits without two-qubit gates.
+        compiled = transpile(circuit, target=_build_target(metadata, physical, compact=True),
+                             initial_layout=layout, optimization_level=optimization_level, seed_transpiler=seed)
+        initial = (compiled.layout.initial_index_layout(filter_ancillas=True) if compiled.layout is not None
+                   else range(circuit.num_qubits))
+        address_space = max(physical, default=-1) + 1
+        if physical != list(range(len(physical))):
+            restored = QuantumCircuit(QuantumRegister(address_space, 'q'))
+            restored.add_bits(compiled.clbits)
+            for register in compiled.cregs:
+                restored.add_register(register)
+            for inst in compiled.data:
+                wires = [physical[compiled.find_bit(q).index] for q in inst.qubits]
+                restored.append(inst.operation, wires, inst.clbits)
+            compiled = restored
+        return {'qasm': to_qasm(compiled, metadata=metadata), 'physical_qubits': sorted(_active_qubits(compiled)),
+                'num_qubits': address_space, 'initial_layout': [physical[i] for i in initial]}
+    except QiskitError as exc:
+        raise BadRequest(t('qiskit.compile_failed', target_name, exc), code='compile_failed') from None
 
 
 def bind(qc, points, names=None, unit='rad'):
@@ -142,7 +237,7 @@ class QuafuBackend(BackendV2):
     @property
     def target(self):
         if self._target is None:
-            self._target = build_target(self.backend_metadata)
+            self._target = build_target(target_metadata(self.quafu.client, self.name, metadata=self.backend_metadata))
         return self._target
 
     @property
