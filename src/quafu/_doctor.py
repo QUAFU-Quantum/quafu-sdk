@@ -11,10 +11,8 @@ from .errors import BadRequest, QuafuError
 
 _REPOS = (
     ('quafu-sdk', 'QUAFU-Quantum/quafu-sdk'),
-    ('quafu-for-ai', 'QUAFU-Quantum/quafu-skill'),
+    ('quafu-for-ai', 'QUAFU-Quantum/quafu-for-ai'),
     ('quafu-algorithms', 'QUAFU-Quantum/quafu-algorithms'),
-    ('quafu-tsingge', 'QUAFU-Quantum/quafu-tsingge'),
-    ('quantum-computing-complete-guide', 'QUAFU-Quantum/quantum-computing-complete-guide'),
 )
 _HOST = 'github.com'
 _SECRET = re.compile(

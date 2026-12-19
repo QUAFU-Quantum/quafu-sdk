@@ -79,7 +79,7 @@
         "devices"
       ],
       "mcp_tool": "quafu_devices",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/chip-and-mapping.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "read",
@@ -117,7 +117,7 @@
         "device"
       ],
       "mcp_tool": "quafu_device",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/chip-and-mapping.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "read",
@@ -170,7 +170,7 @@
         "calibration"
       ],
       "mcp_tool": "quafu_calibration",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/chip-and-mapping.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "read",
@@ -238,7 +238,7 @@
         "recommend"
       ],
       "mcp_tool": "quafu_layout_recommend",
-      "skill_ref": "references/circuits.md",
+      "skill_ref": "references/chip-and-mapping.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "read",
@@ -359,7 +359,7 @@
         "compare"
       ],
       "mcp_tool": "quafu_layout_compare",
-      "skill_ref": "references/circuits.md",
+      "skill_ref": "references/chip-and-mapping.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "read",
@@ -2399,7 +2399,7 @@
         "list"
       ],
       "mcp_tool": "quafu_algorithm_list",
-      "skill_ref": "references/algorithms.md",
+      "skill_ref": "references/algorithms-lib.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "local",
@@ -2430,7 +2430,7 @@
         "describe"
       ],
       "mcp_tool": "quafu_algorithm_describe",
-      "skill_ref": "references/algorithms.md",
+      "skill_ref": "references/algorithms-lib.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "local",
@@ -2470,7 +2470,7 @@
         "run"
       ],
       "mcp_tool": "quafu_algorithm_run",
-      "skill_ref": "references/algorithms.md",
+      "skill_ref": "references/algorithms-lib.md",
       "optional_deps": [
         "quafu-algorithms>=0.3.0,<0.4"
       ],
@@ -2508,7 +2508,7 @@
         "search"
       ],
       "mcp_tool": "quafu_kb_search",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/knowledge-base.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "read",
@@ -2572,7 +2572,7 @@
         "get"
       ],
       "mcp_tool": "quafu_kb_get",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/knowledge-base.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "read",
@@ -2642,7 +2642,7 @@
         "qa"
       ],
       "mcp_tool": "quafu_kb_qa",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/knowledge-base.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "read",
@@ -2712,7 +2712,7 @@
         "refresh"
       ],
       "mcp_tool": "quafu_kb_refresh",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/knowledge-base.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "mutate",
@@ -2778,7 +2778,7 @@
         "status"
       ],
       "mcp_tool": "quafu_kb_status",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/knowledge-base.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "local",
@@ -2843,7 +2843,7 @@
         "doctor"
       ],
       "mcp_tool": "quafu_doctor",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/troubleshooting-and-issues.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "read",
@@ -2891,7 +2891,7 @@
         "list"
       ],
       "mcp_tool": "quafu_repo_list",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/troubleshooting-and-issues.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "local",
@@ -2922,7 +2922,7 @@
         "draft"
       ],
       "mcp_tool": "quafu_issue_draft",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/troubleshooting-and-issues.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "local",
@@ -2994,7 +2994,7 @@
         "capabilities"
       ],
       "mcp_tool": "quafu_capabilities",
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/cli.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "local",
@@ -3169,7 +3169,7 @@
         "get"
       ],
       "mcp_tool": null,
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/cli.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "local",
@@ -3217,7 +3217,7 @@
         "set"
       ],
       "mcp_tool": null,
-      "skill_ref": "references/sdk.md",
+      "skill_ref": "references/cli.md",
       "optional_deps": [],
       "requires_auth": false,
       "side_effect": "mutate",

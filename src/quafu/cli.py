@@ -130,6 +130,8 @@ def _collect_params(args):
     for name, schema in args.op['input_schema']['properties'].items():
         pos = getattr(args, 'pos_' + name, None)
         flag = getattr(args, 'field_' + name, None)
+        if isinstance(pos, list) and not pos:
+            pos = None
         if (pos is not None and flag is not None) or (name in payload and (pos is not None or flag is not None)):
             raise BadRequest(t('cli.duplicate_input', name), code='invalid_params')
         raw = pos if pos is not None else flag
@@ -138,6 +140,12 @@ def _collect_params(args):
         kinds = schema.get('type')
         if kinds == 'boolean':
             values[name] = raw
+            continue
+        if isinstance(raw, list):
+            if len(raw) == 1 and raw[0].lstrip().startswith('['):
+                values[name] = _read_value(raw[0], 'json')
+            else:
+                values[name] = raw
             continue
         mode = 'text' if kinds == 'string' else 'json'
         if isinstance(kinds, list) and 'string' in kinds:
@@ -206,7 +214,8 @@ def _extended_commands(root_sub):
         parser.add_argument('--input-json', metavar='JSON', help=t('cli.help.input_json'))
         props = op['input_schema']['properties']
         for name in _POSITIONALS.get(op['mcp_tool'], ()):
-            parser.add_argument('pos_' + name, metavar=name.upper(), nargs='?', help=t('cli.help.positional'))
+            nargs = '*' if props.get(name, {}).get('type') == 'array' else '?'
+            parser.add_argument('pos_' + name, metavar=name.upper(), nargs=nargs, help=t('cli.help.positional'))
         for name, schema in props.items():
             flag = '--' + name.replace('_', '-')
             dest = 'field_' + name
@@ -293,6 +302,7 @@ def build_parser():
     p = _parser(argparse.ArgumentParser, 'cli.commands', prog='quafu', description=t('cli.description'))
     p.add_argument('--version', action='version', version='quafu-sdk %s' % VERSION, help=t('cli.help.version'))
     p.add_argument('--base-url', metavar='URL', default=None, help=t('cli.help.base_url'))
+    p.add_argument('--json', dest='top_json', action='store_true', help=t('cli.help.json'))
     p.add_argument('--proxy', metavar='HOST:PORT', help=t('cli.help.proxy'))
     p.add_argument('--ca-bundle', metavar='PEM', help=t('cli.help.ca_bundle'))
     sub = p.add_subparsers(dest='cmd', metavar=t('cli.metavar.command'))
@@ -337,6 +347,7 @@ def main(argv=None):
         return 1
     parser = build_parser()
     args = parser.parse_args(argv)
+    args.json = bool(getattr(args, 'json', False) or getattr(args, 'top_json', False))
     if not getattr(args, 'func', None):
         parser.print_help()
         return 2

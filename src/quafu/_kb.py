@@ -421,8 +421,10 @@ class _Cache:
         counts = state.get('counts')
         if not isinstance(counts, dict):
             entries = self.db.execute('SELECT data, article FROM entries')
-            local = Counter(_merged(row)['status'] or 'empty' for row in entries)
+            local = Counter(_merged(row)['status'] or 'unknown' for row in entries)
             counts = {'total': entry_count, **{status: local[status] for status in _STATUSES}}
+            if local['unknown']:
+                counts['unknown'] = local['unknown']
         return {'available': bool(state), 'stale': state.get('stale', True), 'counts': counts,
                 'entry_count': entry_count,
                 **{key: state.get(key) for key in ('source', 'commit', 'built_at', 'checked_at')}}
@@ -495,22 +497,43 @@ class _Cache:
         binds = ','.join('?' for _ in terms)
         ranked = self.db.execute(
             'SELECT entries.*, SUM(terms.weight) AS rank FROM terms JOIN entries USING (path) '
-            f'WHERE term IN ({binds}) GROUP BY path ORDER BY rank DESC, path', terms)
-        results = []
-        for row in ranked.fetchall():
+            f'WHERE term IN ({binds}) GROUP BY path ORDER BY rank DESC, path', terms).fetchall()
+        qnorm = query.strip().casefold()
+
+        def _pre_key(row):
+            meta = json.loads(row['data'])
+            title = (meta.get('title') or '').strip()
+            slug = (meta.get('slug') or '').strip()
+            exact = title.casefold() == qnorm or slug.casefold() == qnorm
+            return (0 if exact else 1, -row['rank'], len(title) or 999, row['path'])
+
+        ranked = sorted(ranked, key=_pre_key)
+        scan_cap = max(limit * 3, 8) if excerpts else limit * 2
+        candidates = []
+        scanned = 0
+        for row in ranked:
             data, stale = _merged(row), state['stale']
             if section != 'all' and data['section'] != section:
                 continue
             if not stale and (data['status'] is None or row['article'] and row['generation'] != state['generation']):
                 data, stale = self.article(row, state)
+            scanned += 1
             if include_empty or data['status'] not in (None, 'empty'):
                 result = self.public(data, row['path'], stale)
                 if excerpts:
                     result['excerpt'] = _excerpt(data, set(terms))
-                results.append(result)
-            if len(results) >= limit:
+                exact = (data.get('title') or '').strip().casefold() == qnorm or (data.get('slug') or '').strip().casefold() == qnorm
+                status_rank = 0 if exact else {'ready': 1, 'stub': 2, 'empty': 3}.get(result['status'], 3)
+                candidates.append((status_rank, -row['rank'], len(data.get('title') or '') or 999, row['path'], result))
+            if not excerpts and len(candidates) >= limit:
                 break
-        return results
+            if excerpts and scanned >= scan_cap and sum(1 for c in candidates if c[0] <= 2) >= limit:
+                break
+            if scanned >= max(scan_cap, limit * 4):
+                break
+        if excerpts:
+            candidates.sort(key=lambda item: item[:4])
+        return [item[4] for item in candidates[:limit]]
 
 
 def _relevance(text, terms):
