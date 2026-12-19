@@ -9,6 +9,12 @@ Run quantum circuits on the real devices and simulators of the QUAFU quantum com
 - Command line: `quafu login` / `quafu logout` / `quafu whoami` / `quafu config`
 - Python 3.9 or later; no third-party runtime dependencies. To use Qiskit circuits as input, install `pip install "quafu-sdk[qiskit]"`.
 
+Run `quafu --help` to list commands and `quafu capabilities` for the versioned
+JSON manifest. In Python, `quafu.capabilities()` returns its contents.
+For example, `quafu devices --json` and
+`quafu.operations.run_envelope("devices.list")` use the same operation and
+return the same envelope. `whoami --json` continues to return the flat account object.
+
 ## Quick start
 
 ```python
@@ -62,7 +68,7 @@ During login the SDK waits for either of two completion paths; whichever finishe
 - **Local browser**: open the link on this machine and authorize; the browser redirects back to the SDK automatically, nothing else to do. Under WSL the link opens in your Windows default browser.
 - **Paste an authorization code**: in environments that can't redirect back to the local machine (SSH terminals, containers, remote Jupyter), the web page shows an authorization code after you authorize. Copy it, paste it into the terminal or notebook input box, and press Enter.
 
-The wait lasts 1 hour; after that the login stops with a message telling you what to do next. When you are not logged in, the first call that needs a login (such as `submit()` or `whoami()`) starts a browser login automatically; in non-interactive environments (CI, background jobs, pipes, Windows scheduled tasks, standard input redirected from `NUL`, and on Windows a console whose window is hidden or absent) it raises `NotLoggedIn` right away instead of waiting for input, and logs a warning on the `quafu` logger. The `quafu` command in that case prints the message to standard output and exits with code 1; use an API key (`QUAFU_API_KEY`) there, or run `quafu login` in a terminal first.
+The wait lasts 1 hour; after that the login stops with a message telling you what to do next. When you are not logged in, the first call that needs a login (such as `submit()` or `whoami()`) starts a browser login automatically; in non-interactive environments (CI, background jobs, pipes, Windows scheduled tasks, standard input redirected from `NUL`, and on Windows a console whose window is hidden or absent) it raises `NotLoggedIn` right away instead of waiting for input, and logs a warning on the `quafu` logger. JSON CLI operations require an existing login and report a missing credential on standard output with exit code 1. Set `QUAFU_API_KEY` or run `quafu login` in a terminal first.
 
 Within 7 days of expiry, the SDK prints a reminder to standard error once per run. After expiry, run `quafu login` again; for long-running scripts, use an API key.
 

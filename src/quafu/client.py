@@ -21,6 +21,7 @@ import sys
 import threading
 import time
 import uuid
+from contextvars import ContextVar
 from urllib.parse import quote, urlencode
 
 from . import _limits, config, credentials, oauth
@@ -35,6 +36,7 @@ from .jobs import Job
 from .transport import HTTPTransport
 
 log = logging.getLogger('quafu')
+_noninteractive = ContextVar('quafu_operation_noninteractive', default=False)
 
 CONNECT_TIMEOUT = 5.0
 READ_TIMEOUT = 30.0
@@ -48,6 +50,8 @@ OAUTH_ERRORS = ('invalid_request', 'invalid_client', 'invalid_grant', 'unauthori
 
 _warned = set()
 _warned_lock = threading.Lock()
+# The optional algorithms package executes through the public submit and job entry points.
+_algorithm_client = ContextVar('quafu_algorithm_client', default=None)
 
 
 def warn_once(key, msg, *args):
@@ -112,7 +116,7 @@ class BaseClient(object):
             c = self._creds
             if c is not None and c.kind == 'oauth' and c.source == 'saved':
                 if c.expired():
-                    if not oauth.interactive():
+                    if _noninteractive.get() or not oauth.interactive():
                         log.warning(t('client.not_logged_in_log'), self.base_url)
                         raise LoginExpired(expired_text(c), expires_at=c.expires_at)
                     sys.stderr.write(expired_text(c) + t('client.relogin'))
@@ -120,7 +124,7 @@ class BaseClient(object):
                 else:
                     warn_expiring(self.base_url, c)
             if c is None:
-                if not oauth.interactive():
+                if _noninteractive.get() or not oauth.interactive():
                     log.warning(t('client.not_logged_in_log'), self.base_url)
                     raise NotLoggedIn(not_logged_in_text(self.base_url))
                 c = web_login(self)
@@ -566,7 +570,9 @@ def whoami(*, base_url=None, _transport=None):
 
 def submit(circuits, target, shots=1024, compiler='qiskit', name=None, parameters=None):
     """交一条或一组线路，返回任务组句柄。参数见 Client.submit()；身份与平台地址按默认规则取。"""
-    return Client().submit(circuits, target, shots=shots, compiler=compiler, name=name, parameters=parameters)
+    client = _algorithm_client.get()
+    return (Client() if client is None else client).submit(
+        circuits, target, shots=shots, compiler=compiler, name=name, parameters=parameters)
 
 
 def sweep(template, parameters, points, target, shots=1024, compiler='qiskit', name=None):
@@ -597,7 +603,8 @@ def stats(days=30):
 
 def job(job_id):
     """按任务组号接回，见 Client.job()。"""
-    return Client().job(job_id)
+    client = _algorithm_client.get()
+    return (Client() if client is None else client).job(job_id)
 
 
 def devices():

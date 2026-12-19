@@ -34,7 +34,7 @@ except ConflictError as _e:
         raise SystemExit(1)
     raise
 
-__version__ = '0.3.0'
+__version__ = '0.3.1'
 
 from ._i18n import get_language, set_language  # noqa: E402
 
@@ -51,8 +51,14 @@ from .client import (Client, login, logout, whoami, submit, sweep, open_job, job
                      calibration, stats)
 from .ising import Problem, Sample, Samples, solve_qubo, solve_ising, submit_problems  # noqa: E402
 
+def capabilities():
+    """Return the versioned CLI and integration capability manifest."""
+    from .operations import capabilities as _capabilities
+    return _capabilities()
+
+
 __all__ = [
-    '__version__', 'DEFAULT_BASE_URL', 'set_language', 'get_language',
+    '__version__', 'capabilities', 'DEFAULT_BASE_URL', 'set_language', 'get_language',
     'login', 'logout', 'whoami', 'submit', 'sweep', 'open_job', 'job', 'devices', 'device', 'calibration', 'stats',
     'Client', 'Job', 'Result', 'ResultTable', 'Device', 'Calibration',
     'reorder_counts', 'counts_by_qubit', 'probabilities', 'expectation_z',

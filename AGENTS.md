@@ -25,3 +25,4 @@ uv run --group dev pytest tests/unit tests/windows tests/deps -rs   # Windows �
 5. **版本号**：补丁号是修补、跟上平台口径、文案；次版本号是新功能、成块的新接口；主版本号是重大更新，可能不兼容旧接口。拿不准时往小了升。版本号三处同值（`pyproject.toml`、`src/quafu/__init__.py` 的 `__version__`、`src/quafu/cli.py` 的 `VERSION`，测试核对），`uv.lock` 跟着改；每版在 `CHANGELOG.md` 写一节，发 PyPI 后标日期。已在 PyPI 上删掉的版本号（0.2.0、0.2.1）不能再用。
 6. **安装写法**：说明书默认写 uv（`uv pip install`），pip 作备选写在后面；面向教学的示例写 pip（Jupyter 里 `%pip install quafu-sdk`）。conda 不在支持范围内。
 7. **凭证不入库。** API Key、令牌、密码不进代码、测试、日志与 Issue。
+8. **SDK ↔ CLI ↔ MCP ↔ Skill 同步（团队工作流）。** 凡在 `quafu-sdk`（或官方子包 `quafu.qiskit`、`quafu-algorithms`）新增或变更用户可见能力，必须同步更新 `src/quafu/operations.py`、`src/quafu/capabilities.json`、`src/quafu/cli.py`（含 `--json` 信封与单测），并在关联仓库 `QUAFU-Quantum/quafu-for-ai` 跑通 `tools/check_parity.py`（完整流程见 `quafu-for-ai/docs/TEAM_WORKFLOW.md`）。

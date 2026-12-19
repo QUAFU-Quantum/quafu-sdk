@@ -20,7 +20,8 @@ OWN_DISTRIBUTION = 'quafu-sdk'
 OWN_ENTRIES = frozenset(('__init__', '__pycache__', '__main__', '_conflict', '_i18n', '_inputs', '_limits', '_messages',
                          '_qasm', 'bits', 'cli', 'client', 'ising',
                          'config', 'credentials', 'devices', 'errors', 'jobs', 'oauth', 'qiskit', 'tables', 'transport',
-                         'py.typed'))
+                         '_algo', '_circuit_spec', '_doctor', '_kb', '_layout', '_ops_schema', 'capabilities.json',
+                         'operations', 'py.typed'))
 
 
 class ConflictError(ImportError):

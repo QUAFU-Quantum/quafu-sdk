@@ -4,6 +4,13 @@ All notable changes to `quafu-sdk` are documented here. The format follows [Keep
 
 Versioning: patch = bug fixes, following platform-side changes, and wording; minor = new features; major = may break the API (breaking changes are deprecated for one release first).
 
+## [0.3.1]
+
+- Shell users and integrations needed the same validation, job handling, and results. The CLI now uses the SDK's shared operations and versioned JSON envelope. The bundled capability manifest describes the commands, input and output schemas, and MCP tool names. Separate CLI and integration implementations would require duplicating validation and defaults. The existing flat `whoami --json` response remains available.
+- Add calibration-aware layout recommendations, repository and setup diagnostics, local issue drafting, and knowledge-base queries with an offline SQLite cache. The knowledge base uses the structured public catalog and falls back to the legacy catalog for deployments that do not yet serve it.
+- Fix Qiskit targets for zero couplers and offset chip indices. Treating an empty coupling map as fully connected allowed local compilation to assume two-qubit operations on isolated sites. Physical OpenQASM export now checks active wires against the device's actual indices.
+- Algorithm discovery works in the base installation. Running an algorithm uses the optional `quafu-algorithms>=0.3.0,<0.4` interface, so the base SDK still has zero runtime dependencies. See [Shared operations and CLI](docs/operations.md).
+
 ## [0.3.0] - 2026-11-25
 
 Why: the platform is adding Ising machines, which do not run quantum circuits. They take a QUBO or Ising problem and return solution vectors with their energies. Until now the SDK could only submit circuits, so users of these machines had no way in from Python. Needs a platform with contract version 0.3.0; checked against the platform's implementation with the contract tests in `tests/contract/test_v03_contract.py`.

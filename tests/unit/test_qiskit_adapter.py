@@ -9,10 +9,10 @@ from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister, qasm2  # 
 from qiskit.circuit import Parameter, ParameterVector  # noqa: E402
 from qiskit.providers import JobStatus  # noqa: E402
 
-from quafu.errors import JobFailed  # noqa: E402
-from quafu.qiskit import QuafuProvider, bind, build_target, job_status, sweep, to_qasm  # noqa: E402
+from quafu.errors import BadRequest, JobFailed  # noqa: E402
+from quafu.qiskit import QuafuProvider, bind, build_target, compile_qasm, job_status, sweep, to_qasm  # noqa: E402
 
-from ..helpers import job_status as job_state, task_detail  # noqa: E402
+from ..helpers import BELL, job_status as job_state, task_detail  # noqa: E402
 
 pytestmark = pytest.mark.usefixtures('zh')          # 断言的是中文文案；英文见 test_i18n.py
 
@@ -53,13 +53,92 @@ def test_task_and_job_states_map_to_job_status():
 def test_target_for_chip_without_topology_warns(caplog):
     t = build_target({'name': 'Dongling', 'n_qubits': 5, 'basis_gates': ['h', 'rx', 'ry', 'rz', 'cz', 'fsim_x'],
                       'coupling_map': [], 'simulator': False})
-    assert t.num_qubits == 5 and {'cz', 'rz', 'measure'} <= set(t.operation_names) and 'fsim_x' not in t.operation_names
+    assert t.num_qubits == 5 and {'rz', 'measure'} <= set(t.operation_names)
+    assert not {'cz', 'fsim_x'}.intersection(t.operation_names)
+    assert not t.build_coupling_map().get_edges()
+    assert t.instruction_supported(operation_name='measure', qargs=(4,))
     assert '拓扑' in caplog.text
 
 
 def test_target_with_coupling_map():
     t = build_target({'name': 'X', 'n_qubits': 3, 'basis_gates': ['cz', 'rz'], 'coupling_map': [[0, 1], [1, 2]]})
     assert set(t.build_coupling_map().get_edges()) == {(0, 1), (1, 2)}
+
+
+XIANG_MD = {'name': 'Xiang', 'device': 'Xiang', 'n_qubits': 3, 'basis_gates': ['cz', 'rz', 'sx', 'x'],
+            'coupling_map': [[84, 86]], 'coupling_map_directed': False, 'physical_qubits': [84, 86, 87]}
+
+
+def test_sparse_target_uses_actual_qubits_and_the_maximum_address():
+    target = build_target(XIANG_MD)
+    assert target.num_qubits == 88
+    assert set(target['measure']) == {(84,), (86,), (87,)}
+    assert set(target['cz']) == {(84, 86), (86, 84)}
+    assert not target.instruction_supported(operation_name='x', qargs=(0,))
+    assert not target.instruction_supported(operation_name='x', qargs=(85,))
+    inferred = build_target({key: value for key, value in XIANG_MD.items() if key != 'physical_qubits'})
+    assert inferred.num_qubits == 87 and set(inferred['x']) == {(84,), (86,)}
+
+
+def test_sparse_backend_can_recover_isolated_qubit_indices_from_calibration(fake, make_client):
+    md = {key: value for key, value in XIANG_MD.items() if key != 'physical_qubits'}
+    md['calibration_id'] = 'snapshot'
+    fake.route('GET', '/backends/Xiang/metadata', (200, md))
+    fake.route('GET', '/devices/Xiang/calibration', (200, {
+        'id': 'snapshot', 'qubits': [{'index': index} for index in (84, 86, 87)],
+    }))
+    backend = QuafuProvider(client=make_client()).get_backend('Xiang')
+    assert backend.target.num_qubits == 88
+    assert set(backend.target['x']) == {(84,), (86,), (87,)}
+    assert backend.backend_metadata == md
+
+
+def test_physical_export_only_validates_active_qubits_and_declares_legacy_gates():
+    physical = QuantumCircuit(88, 1)
+    physical.barrier()
+    physical.sx(87)
+    physical.measure(87, 0)
+    source = to_qasm(physical, metadata=XIANG_MD)
+    assert 'sx q[87]' in source and 'measure q[87]' in source
+    assert qasm2.loads(source).num_qubits == 88
+    physical.x(85)
+    with pytest.raises(BadRequest) as failure:
+        to_qasm(physical, metadata=XIANG_MD)
+    assert failure.value.code == 'invalid_physical_qubits'
+    assert failure.value.body == {'physical_qubits': [85]}
+
+
+def test_compile_sparse_target_with_explicit_layout_and_strict_qasm_round_trip():
+    data = compile_qasm(BELL, XIANG_MD, initial_layout=[86, 84], seed=3)
+    assert data['num_qubits'] == qasm2.loads(data['qasm']).num_qubits == 88
+    assert data['initial_layout'] == [86, 84]
+    assert data['physical_qubits'] == [84, 86]
+    assert 'measure q[86] -> c[0]' in data['qasm']
+    assert 'measure q[84] -> c[1]' in data['qasm']
+
+
+@pytest.mark.parametrize('layout', [[0, 1], [84, 84], [84], [84, 85]])
+def test_compile_rejects_invalid_layout(layout):
+    with pytest.raises(BadRequest) as failure:
+        compile_qasm(BELL, XIANG_MD, initial_layout=layout)
+    assert failure.value.code == 'invalid_layout'
+
+
+def test_compile_zero_coupler_target_accepts_single_qubit_operations_and_rejects_entanglement():
+    md = {'name': 'Dongling', 'n_qubits': 2, 'basis_gates': ['h', 'cz'], 'coupling_map': []}
+    qasm = 'OPENQASM 2.0; include "qelib1.inc"; qreg q[1]; h q[0];'
+    assert compile_qasm(qasm, md)['physical_qubits'] == [0]
+    with pytest.raises(BadRequest) as failure:
+        compile_qasm(BELL, md)
+    assert failure.value.code == 'compile_failed'
+
+
+def test_compile_invalid_qasm_and_oversized_circuits():
+    for source, code in [('bad qasm', 'compile_failed'),
+                         ('OPENQASM 2.0; qreg q[4];', 'invalid_circuit_width')]:
+        with pytest.raises(BadRequest) as failure:
+            compile_qasm(source, XIANG_MD)
+        assert failure.value.code == code
 
 
 def test_target_for_ideal_simulator(caplog):
