@@ -529,7 +529,7 @@ class _Cache:
                 break
             if excerpts and scanned >= scan_cap and sum(1 for c in candidates if c[0] <= 2) >= limit:
                 break
-            if scanned >= max(scan_cap, limit * 4):
+            if excerpts and scanned >= max(scan_cap, limit * 4):
                 break
         if excerpts:
             candidates.sort(key=lambda item: item[:4])

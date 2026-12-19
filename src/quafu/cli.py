@@ -142,7 +142,11 @@ def _collect_params(args):
             values[name] = raw
             continue
         if isinstance(raw, list):
-            if len(raw) == 1 and raw[0].lstrip().startswith('['):
+            if len(raw) == 1 and (raw[0] == '-' or raw[0].startswith('@') or raw[0].lstrip().startswith('[')):
+                if raw[0] == '-':
+                    stdin_reads += 1
+                if stdin_reads > 1:
+                    raise BadRequest(t('cli.stdin_twice'), code='invalid_params')
                 values[name] = _read_value(raw[0], 'json')
             else:
                 values[name] = raw
