@@ -2,6 +2,8 @@
 
 Full guide: [English](https://quafu.com.cn/en/docs/sdk) · [中文](https://quafu.com.cn/docs/sdk)
 
+The QUAFU SDK connects the **QuafuMind** quantum programming framework to the QUAFU cloud platform.
+
 Run quantum circuits on the real devices and simulators of the QUAFU quantum computing platform from Python, solve QUBO and Ising problems on its Ising machines, and fetch the results.
 
 - Install: `uv pip install quafu-sdk` (or `pip install quafu-sdk`; in a Jupyter notebook: `%pip install quafu-sdk`)
